@@ -7,6 +7,7 @@ Werbefreie Puzzle-Spielesammlung als Web-App für das iPhone (Home-Bildschirm, V
 |---|---|
 | Paket-Sortierer – Pakete nach Farben stapeln, unendlich viele Level | fertig |
 | Parkplatz-Chaos – Autos ausparken (Pfeilrichtung) und farblich auf die Transporter verladen, 5 Wartplätze, unendlich viele Level | fertig |
+| Einsteigen, bitte! – Busse (16/24/32/40 Plätze) in Pfeilrichtung ausfahren, 4 Haltebuchten, farbige Fahrgäste in Vierergruppen steigen ein, unendlich viele Level | fertig |
 
 ## Auf dem iPhone installieren
 1. Seite in **Safari** öffnen (Adresse siehe GitHub Pages).

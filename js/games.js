@@ -22,9 +22,9 @@ export const GAMES = [
   {
     id: 'parkplatz',
     title: 'Parkplatz-Chaos',
-    desc: 'Lotse die Autos zu ihren Bussen',
+    desc: 'Park aus und belade die Transporter',
     colors: ['#5ad1ff', '#4a6cff'],
-    comingSoon: true,
+    load: () => import('../games/parkplatz/game.js'),
     icon: `<svg viewBox="0 0 64 64">
       <rect x="8" y="14" width="48" height="26" rx="8" fill="#ffd43b"/><rect x="14" y="19" width="10" height="9" rx="2" fill="#bfe9ff"/>
       <rect x="27" y="19" width="10" height="9" rx="2" fill="#bfe9ff"/><rect x="40" y="19" width="10" height="9" rx="2" fill="#bfe9ff"/>

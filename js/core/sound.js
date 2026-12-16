@@ -36,6 +36,7 @@ export const sfx = {
   drop() { tone(330, { dur: 0.12, type: 'sine', slide: 0.7, vol: 0.22 }); },
   error() { tone(180, { dur: 0.15, type: 'square', vol: 0.06 }); },
   complete() { [660, 880, 1100].forEach((f, i) => tone(f, { dur: 0.14, type: 'triangle', delay: i * 0.07 })); },
+  honk() { tone(392, { dur: 0.09, type: 'square', vol: 0.05 }); tone(392, { dur: 0.12, type: 'square', vol: 0.05, delay: 0.12 }); },
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, { dur: 0.22, type: 'triangle', vol: 0.16, delay: i * 0.1 })); },
 };
 

@@ -32,4 +32,21 @@ export const GAMES = [
       <rect x="12" y="48" width="18" height="10" rx="4" fill="#ff5a6e"/><rect x="34" y="48" width="18" height="10" rx="4" fill="#4fd17a"/>
     </svg>`,
   },
+  {
+    id: 'busbahnhof',
+    title: 'Einsteigen, bitte!',
+    desc: 'Fahr die Busse raus – die Fahrgäste steigen ein',
+    colors: ['#4fe08f', '#12a39b'],
+    load: () => import('../games/busbahnhof/game.js'),
+    icon: `<svg viewBox="0 0 64 64">
+      <rect x="6" y="8" width="52" height="30" rx="8" fill="#ff4d5e"/><rect x="6" y="8" width="52" height="8" rx="4" fill="#ff8a96"/>
+      <rect x="11" y="18" width="9" height="9" rx="2" fill="#fff1c9"/><rect x="23" y="18" width="9" height="9" rx="2" fill="#fff1c9"/>
+      <rect x="35" y="18" width="9" height="9" rx="2" fill="#2a3550"/><rect x="47" y="18" width="7" height="14" rx="2" fill="#2a3550"/>
+      <circle cx="18" cy="39" r="5" fill="#333"/><circle cx="46" cy="39" r="5" fill="#333"/>
+      <circle cx="14" cy="49" r="4" fill="#ffd7b0"/><rect x="9" y="52" width="10" height="9" rx="4" fill="#3d9bff"/>
+      <circle cx="26" cy="49" r="4" fill="#ffd7b0"/><rect x="21" y="52" width="10" height="9" rx="4" fill="#3d9bff"/>
+      <circle cx="38" cy="49" r="4" fill="#ffd7b0"/><rect x="33" y="52" width="10" height="9" rx="4" fill="#ff4d5e"/>
+      <circle cx="50" cy="49" r="4" fill="#ffd7b0"/><rect x="45" y="52" width="10" height="9" rx="4" fill="#ff4d5e"/>
+    </svg>`,
+  },
 ];

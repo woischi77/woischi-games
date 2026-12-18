@@ -8,6 +8,12 @@
 
 export const GAMES = [
   {
+    id: 'tanja', title: 'Tanjas Spielewelt ❤️', badge: 'Zur Spielewelt',
+    desc: 'Deine kleine Auszeit', colors: ['#c95787', '#7055bb'],
+    load: () => import('../games/tanja/game.js'),
+    icon: `<svg viewBox="0 0 64 64"><path fill="#ffb5ce" stroke="white" stroke-width="3" d="M32 56C-20 21 18 2 32 19C46 2 84 21 32 56Z"/><path fill="#fff4b1" d="M49 1Q50 12 60 13Q50 14 49 25Q48 14 38 13Q48 12 49 1M9 34l3 7 7 3-7 2-3 8-2-8-7-2 7-3Z"/></svg>`,
+  },
+  {
     id: 'paket-sort',
     title: 'Paket-Sortierer',
     desc: 'Stapel die Pakete nach Farben',

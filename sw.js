@@ -1,8 +1,12 @@
 // Service Worker: macht die App offline spielbar.
 // Bei jeder Änderung an Dateien VERSION erhöhen, damit iPhones das Update laden.
 const CACHE_PREFIX = `woischi-games:${self.registration.scope}:`;
-const VERSION = CACHE_PREFIX + 'v6';
+const VERSION = CACHE_PREFIX + 'v8';
 const FILES = [
+  'games/tanja/photos.js', 'games/tanja/comic.js', 'games/tanja/prepare.js',
+  'css/tanja.css', 'games/tanja/game.js', 'games/tanja/shared.js', 'games/tanja/motifs.js', 'games/tanja/paint.js',
+  'games/tanja/gravity.js', 'games/tanja/blocks.js', 'games/tanja/levels.js',
+  'games/tanja/bites.js', 'games/tanja/beetles.js',
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/games.js', 'js/core/storage.js', 'js/core/sound.js', 'js/core/ui.js',
   'games/paket-sort/game.js', 'games/paket-sort/logic.js',

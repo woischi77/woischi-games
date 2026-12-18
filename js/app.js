@@ -33,7 +33,7 @@ function showMenu() {
         <div>
           <h2>${g.title}</h2>
           <p>${g.desc}</p>
-          <span class="badge">${g.comingSoon ? 'Demnächst' : `Level ${level}`}</span>
+          <span class="badge">${g.badge ?? (g.comingSoon ? 'Demnächst' : `Level ${level}`)}</span>
         </div>
       </button>`);
     card.addEventListener('click', () => {
@@ -59,8 +59,8 @@ async function openGame(g) {
       <div class="game-stage"></div>
     </div>`);
   app.appendChild(screen);
-  screen.querySelector('[data-act=back]').addEventListener('click', () => { sfx.tap(); showMenu(); });
-  screen.querySelector('[data-act=settings]').addEventListener('click', () => { sfx.tap(); showSettings(screen); });
+  screen.querySelector('[data-act=back]').addEventListener('click', () => { sfx.tap(); if (!current?.back?.()) showMenu(); });
+  screen.querySelector('[data-act=settings]').addEventListener('click', () => { current?.pause?.(); sfx.tap(); showSettings(screen); });
   const sub = screen.querySelector('.title span');
 
   const mod = await g.load();

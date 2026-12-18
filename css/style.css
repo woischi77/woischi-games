@@ -246,3 +246,4 @@ html, body {
   text-shadow: 0 3px #122056;
 }
 [data-game] .bb-intro p, [data-game] .bb-intro p b { color: #fff; }
+.game-list > .game-card { flex-shrink: 0; }

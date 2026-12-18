@@ -1,4 +1,4 @@
-import { comic, photoMotif } from './comic.js'
+import { comic, photoMotif, detailedMotif, alphabet } from './comic.js'
 import { drawing } from './motifs.js'
 import { prepare } from './prepare.js'
 import { dialog } from './shared.js'
@@ -12,12 +12,13 @@ export function photos(kind) {
   try {
     for(const k of Object.keys(localStorage)) {
       if(!k.startsWith(key(kind,''))) continue
-      const {image,colors,difficulty,number}=JSON.parse(localStorage.getItem(k))
+      const {image,colors,difficulty,number,width,height}=JSON.parse(localStorage.getItem(k))
       const id=k.slice(key(kind,'').length)
       if(!/^foto\d+$/.test(id) || !Number.isSafeInteger(number) ||
-         !colors.every(c=>/^#[\da-f]{6}$/.test(c)) || !/^[1-9a-d]+$/.test(image) ||
-         !Number.isInteger(Math.sqrt(image.length))) continue
-      saved.push({id,image,colors,difficulty,number,name:'Foto '+number})
+         !colors.every(c=>/^#[\da-f]{6}$/.test(c)) ||
+         (width ? (width*height!==image.length || [...image].some(c=>!alphabet.slice(0,colors.length).includes(c))) :
+         (!/^[1-9a-d]+$/.test(image) || !Number.isInteger(Math.sqrt(image.length))))) continue
+      saved.push({id,width,height,image,colors,difficulty,number,name:'Foto '+number})
     }
   } catch { /* Lokaler Speicher ist eventuell gesperrt. */ }
   return saved.sort((a,b)=>b.number-a.number)
@@ -73,28 +74,30 @@ function editor(stage,kind,source,onCreate) {
     <div class="row"><button class="cancel">Abbrechen</button><b>Dein Foto</b></div>
     <div class="crop"><canvas width="720" height="720"></canvas></div>
     <div class="adjust">
+      ${paint?'<select aria-label="Bildformat"><option value="1">Quadrat</option><option value="0.667">Hochformat</option><option value="1.5">Querformat</option></select>':''}
       <small>Verschieben und mit zwei Fingern zoomen</small>
       <div class="row"><input aria-label="Vergrößerung" type="range" min="1" max="6" step=".01" value="1"><button>Zurücksetzen</button></div>
     </div>
     <div class="result" hidden></div>
     <small class="info" role="status">Die Umwandlung erfolgt nur auf deinem Gerät.</small>
-    <div class="row detail">${['Einfach','Mittel','Schwer'].map((name,i)=>`<button aria-pressed="${i===1}">${name}</button>`).join('')}</div>
+    <div class="row detail">${['Einfach','Mittel','Schwer',...(paint?['Profi','Experte']:[])].map((name,i)=>`<button aria-pressed="${i===1}">${name}</button>`).join('')}</div>
     <div class="row"><button class="edit" hidden>Ändern</button><button class="primary apply">Comic-Vorschau</button></div>`
   stage.append(d)
   const $=s=>d.querySelector(s)
   const canvas=$('canvas'), slider=$('input'), ctx=canvas.getContext('2d')
   const fingers=new Map()
-  const w=source.naturalWidth,h=source.naturalHeight, base=Math.min(w,h)
+  const w=source.naturalWidth,h=source.naturalHeight
+  let ratio=1, base=Math.min(w,h)
   let x=w/2,y=h/2,zoom=1,difficulty=1,origin,photo
   const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
   function draw(target) {
-    const size=base/zoom, edge=target.canvas.width
+    const size=base/zoom, edge=target.canvas.width, tall=size/ratio
     x=clamp(x,size/2,w-size/2)
-    y=clamp(y,size/2,h-size/2)
+    y=clamp(y,tall/2,h-tall/2)
     target.fillStyle='#fff'
-    target.fillRect(0,0,edge,edge)
+    target.fillRect(0,0,edge,target.canvas.height)
     target.imageSmoothingQuality='high'
-    target.drawImage(source,x-size/2,y-size/2,size,size,0,0,edge,edge)
+    target.drawImage(source,x-size/2,y-tall/2,size,tall,0,0,edge,target.canvas.height)
     slider.value=zoom
   }
   function position() {
@@ -121,6 +124,18 @@ function editor(stage,kind,source,onCreate) {
     fingers.delete(e.pointerId)
     if(fingers.size) origin=position()
   }
+  if(paint) $('select').onchange=e=>{
+    ratio=Number(e.target.value)
+    base=Math.min(w,h*ratio)
+    canvas.width=Math.round(720*Math.min(1,ratio))
+    canvas.height=Math.round(720/Math.max(1,ratio))
+    for(const frame of d.querySelectorAll('.crop,.result')){
+      frame.style.aspectRatio=String(ratio)
+      frame.style.width='min(100%,'+ratio*41+'dvh)'
+    }
+    zoom=1
+    draw(ctx)
+  }
   slider.oninput=()=>{zoom=Number(slider.value);draw(ctx)}
   $('.adjust button').onclick=()=>{x=w/2;y=h/2;zoom=1;draw(ctx)}
   function showPreview(active) {
@@ -131,17 +146,19 @@ function editor(stage,kind,source,onCreate) {
     $('.info').textContent='Die Umwandlung erfolgt nur auf deinem Gerät.'
     photo=null
     if(!active) return
-    const n=(paint?[72,96,120]:[15,20,25])[difficulty]
+    const side=(paint?[72,96,120,196,280]:[15,20,25])[difficulty]
+    const n=Math.round(side*Math.min(1,ratio))
     const small=document.createElement('canvas')
-    small.width=small.height=n
+    small.width=n
+    small.height=Math.round(side/Math.max(1,ratio))
     const g=small.getContext('2d')
     g.imageSmoothingQuality='high'
-    g.drawImage(canvas,0,0,n,n)
-    const data=comic(g.getImageData(0,0,n,n).data,n,difficulty,paint)
+    g.drawImage(canvas,0,0,n,small.height)
+    const data=comic(g.getImageData(0,0,n,small.height).data,n,difficulty,paint)
     const number=(photos(kind)[0]?.number??0)+1
     photo={...data,id:'foto'+Date.now(),number,name:'Foto '+number}
     if(paint) {
-      const m=photoMotif(photo)
+      const m=photo.width?detailedMotif(photo):photoMotif(photo)
       $('.result').innerHTML=drawing(m)
       $('.info').textContent=m.parts.length+' Flächen · '+m.colors.length+' Farben'
     } else {

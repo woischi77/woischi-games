@@ -1,3 +1,4 @@
+import { collection } from './collection.js'
 import { gameStore } from '../../js/core/storage.js'
 import { dialog } from './shared.js'
 import { paint } from './paint.js'
@@ -10,9 +11,9 @@ const games = [
  {id:'malen',name:'Malen nach Zahlen',desc:'Entspanne dich und bring Farbe ins Bild.',run:paint,
  art:()=>drawing(motifs[0]),progress:s=>{
    const done=s.get('done',{})
-   const count=motifs.filter(m=>done[m.name]).length
+   const count=[...motifs,...collection].filter(m=>done[m.name]).length
    const own=Object.keys(done).length-count
-   return count+' / '+motifs.length+' fertig'+(own?' · '+own+' eigene':'')
+   return count+' / '+(motifs.length+collection.length)+' fertig'+(own?' · '+own+' eigene':'')
  }},
  {id:'block',name:'Blockzauber',desc:'Drehen, platzieren und Reihen auflösen.',run:blocks,
  art:preview,progress:s=>'Rekord · '+s.get('best',0)},

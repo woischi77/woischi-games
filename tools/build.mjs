@@ -12,7 +12,7 @@ for (const dir of ['js', 'css', 'games', 'icons']) {
   for (const entry of readdirSync(join(root, dir), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || entry.name.startsWith('.')) continue;
     const name = join(entry.parentPath, entry.name).slice(root.length);
-    if (!/\.(css|js|svg|png)$/.test(name)) throw Error('Dateityp prüfen: ' + name);
+    if (!/\.(css|js|svg|png|webp)$/.test(name)) throw Error('Dateityp prüfen: ' + name);
     files.push(name);
   }
 }

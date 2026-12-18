@@ -37,23 +37,23 @@ function quantize(samples, limit) {
   return centers
 }
 
-function neighbors(i,n) {
+function neighbors(i,n,length) {
   const out=[]
   if(i%n) out.push(i-1)
   if(i%n<n-1) out.push(i+1)
   if(i>=n) out.push(i-n)
-  if(i<n*(n-1)) out.push(i+n)
+  if(i<length-n) out.push(i+n)
   return out
 }
 
-function regions(grid,n) {
+export function regions(grid,n) {
   const seen=new Uint8Array(grid.length), groups=[]
   for(let i=0;i<grid.length;i++) {
     if(seen[i]) continue
     const cells=[i]
     seen[i]=1
     for(const k of cells) {
-      for(const j of neighbors(k,n)) {
+      for(const j of neighbors(k,n,grid.length)) {
         if(!seen[j] && grid[j]===grid[i]) {seen[j]=1; cells.push(j)}
       }
     }
@@ -84,12 +84,12 @@ function simplify(grid,n,centers,minArea) {
     for(const cells of regions(grid,n).sort((a,b)=>a.length-b.length)) {
       const c=grid[cells[0]]
       if(cells.length>=minArea && cells.some(i=>{
-        const around=neighbors(i,n)
+        const around=neighbors(i,n,grid.length)
         return around.length===4 && around.every(j=>grid[j]===c)
       })) continue
       const group=new Set(cells), border=new Map()
       let joined=false
-      for(const i of cells) for(const j of neighbors(i,n)) {
+      for(const i of cells) for(const j of neighbors(i,n,grid.length)) {
         const other=grid[j]
         if(other!==c) border.set(other,(border.get(other)||0)+1)
         else if(!group.has(j)) joined=true
@@ -103,33 +103,40 @@ function simplify(grid,n,centers,minArea) {
   } while(changed)
 }
 
-export function comic(rgba,n,difficulty,paint) {
-  const samples=Array.from({length:n*n},(_,i)=>{
+export const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+export function comic(rgba,n,difficulty,paint,options={}) {
+  const large=paint && (difficulty>=3 || rgba.length!==n*n*4)
+  const samples=Array.from({length:rgba.length/4},(_,i)=>{
     const r=rgba[4*i],g=rgba[4*i+1],b=rgba[4*i+2]
     const light=.3*r+.59*g+.11*b
+    if(options.original) return [r,g,b]
     return [r,g,b].map(v=>clamp(128+(light-128)*1.13+(v-light)*1.32))
   })
-  const centers=quantize(samples,(paint?[6,9,13]:[5,7,9])[difficulty])
+  // Begrenzte Stichprobe für die Palettensuche bei großen Motiven.
+  const step=Math.ceil(samples.length/8192)
+  const training=large?samples.filter((_,i)=>i%step===0):samples
+  const centers=quantize(training,options.limit??(paint?[6,9,13,32,60]:[5,7,9])[difficulty])
   const grid=samples.map(rgb=>nearest(rgb,centers))
-  if(paint) simplify(grid,n,centers,[52,28,14][difficulty])
+  if(paint) simplify(grid,n,centers,options.area??[52,28,14,26,18][difficulty])
   const used=[...new Set(grid)]
   const colors=used.map(k=>hex(centers[k]))
+  if(large) return {width:n,height:grid.length/n,colors,difficulty,image:grid.map(k=>alphabet[used.indexOf(k)]).join('')}
   const image=grid.map(k=>(used.indexOf(k)+1).toString(16)).join('')
   return {colors,image,difficulty}
 }
 
 // Der innerste Rasterpunkt bleibt auch bei konkaven Flächen und Löchern
 // innerhalb der Kontur. Abstände mit einer Breitensuche vom Rand berechnen.
-function label(cells,grid,n) {
+export function label(cells,grid,n) {
   const depth=new Map(), queue=[]
   for(const i of cells) {
-    const around=neighbors(i,n)
+    const around=neighbors(i,n,grid.length)
     if(around.length<4 || around.some(j=>grid[j]!==grid[i])) {
       depth.set(i,1)
       queue.push(i)
     }
   }
-  for(const i of queue) for(const j of neighbors(i,n)) {
+  for(const i of queue) for(const j of neighbors(i,n,grid.length)) {
     if(grid[j]===grid[i] && !depth.has(j)) {
       depth.set(j,depth.get(i)+1)
       queue.push(j)
@@ -142,7 +149,7 @@ function label(cells,grid,n) {
 
 // Freie Kanten im Uhrzeigersinn ablaufen. Eine gemeinsame Kurve an jeder
 // Ecke vermeidet Lücken zwischen benachbarten Farbflächen.
-function contour(cells,grid,n) {
+function contour(cells,grid,n,large=false) {
   const edges=new Map(), stride=n+1
   function add(a,b) {
     if(!edges.has(a)) edges.set(a,[])
@@ -170,7 +177,7 @@ function contour(cells,grid,n) {
     // Verzweigungen bleiben exakt am Rasterpunkt. Dazwischen werden
     // beide Seiten derselben Kontur symmetrisch geglättet.
     const fixed=loop.map(([x,y])=>{
-      if(!x || !y || x===n || y===n) return true
+      if(!x || !y || x===n || y===grid.length/n) return true
       const k=y*n+x
       const a=grid[k-n-1], b=grid[k-n], c=grid[k], e=grid[k-1]
       return (a!==b)+(b!==c)+(c!==e)+(e!==a)>2
@@ -178,6 +185,16 @@ function contour(cells,grid,n) {
     let line=loop
     for(let pass=0;pass<3;pass++) {
       line=line.map((p,i)=>fixed[i]?p:mid(p,mid(line.at(i-1),line[(i+1)%line.length])))
+    }
+    if(large){
+      // Kurze Liniensegmente statt Tausender einzelner Kurven pro Fläche.
+      const compact=line.map(p=>p.map(x=>Math.round(x*8)))
+      const corners=compact.filter(([x,y],i)=>{
+        const [a,b]=compact.at(i-1),[c,e]=compact[(i+1)%compact.length]
+        return (x-a)*(e-y)!==(y-b)*(c-x)
+      })
+      d+='M'+corners.join(' ')+'Z'
+      continue
     }
     const coords=p=>p.map(x=>Math.round(x*100)/100).join(',')
     d+='M'+coords(mid(line.at(-1),line[0]))
@@ -188,6 +205,7 @@ function contour(cells,grid,n) {
     })
     d+='Z'
   }
+  if(large) return `<path fill-rule="evenodd" d="${d}"/>`
   return `<path fill-rule="evenodd" transform="scale(${300/n})" stroke-width="${n/300}" d="${d}"/>`
 }
 
@@ -197,4 +215,14 @@ export function photoMotif({image,colors,difficulty,name}) {
     c:grid[cells[0]], ...label(cells,grid,n), shape:contour(cells,grid,n)
   }))
   return {name,category:'Eigenes Foto',photo:true,colors,difficulty,parts}
+}
+
+export function detailedMotif(data) {
+  const {image,width,height,colors}=data
+  const parts=regions(image,width).map(cells=>{
+    const {x,y,size}=label(cells,image,width)
+    return {c:alphabet.indexOf(image[cells[0]]),x:x*width*8/300,y:y*width*8/300,
+      size:size*width*8/300,shape:contour(cells,image,width,true)}
+  })
+  return {...data,photo:true,large:true,parts,colors,w:width*8,h:height*8}
 }

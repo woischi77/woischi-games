@@ -162,6 +162,6 @@ export function drawing(m,filled=null,choice=-1){
    shapes.push(`<g data-id="${i}" fill="${fill}">${shape}</g>`)
    if(!done)numbers.push(`<text x="${x}" y="${y}" dy=".35em" font-size="${size}">${n+1}</text>`)
  })
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><g stroke="#463454" stroke-width="1.25" stroke-linejoin="round">${shapes.join('')}</g><g pointer-events="none" text-anchor="middle" fill="#38284c" font-family="sans-serif" font-weight="bold">${numbers.join('')}</g></svg>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${m.w??300} ${m.h??300}"><g stroke="#463454" stroke-width="${m.large?2:1.25}" stroke-linejoin="round">${shapes.join('')}</g><g pointer-events="none" text-anchor="middle" fill="#38284c" font-family="sans-serif" font-weight="bold">${numbers.join('')}</g></svg>`
 }
 export const numberOf=(m,i)=>m.photo?m.parts[i].c:m.colors.indexOf(palette[m.parts[i].c])

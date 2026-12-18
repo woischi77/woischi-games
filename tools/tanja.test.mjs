@@ -226,3 +226,39 @@ test('Einfarbige Fotos werden erkannt und verrauschte Bilder reproduzierbar redu
   assert.ok(m.parts.length<=n*n/28)
   assert.ok(m.parts.every(p=>p.size>=5 && !p.shape.includes('NaN')))
 })
+
+import { collection, loadArt } from '../games/tanja/collection.js'
+import { alphabet, detailedMotif } from '../games/tanja/comic.js'
+
+test('Große Illustrationen stimmen mit der Galerie überein und sind komplett spielbar',async()=>{
+  const keys=[...motifs,...collection].map(m=>m.name)
+  assert.equal(new Set(keys).size,keys.length)
+  for(const entry of collection){
+    const m=await loadArt(entry)
+    assert.ok(existsSync(new URL(m.src)))
+    assert.equal(m.image.length,m.width*m.height)
+    assert.equal(m.parts.length,entry.count)
+    assert.equal(m.colors.length,entry.colors)
+    const painted=[]
+    for(const [i,p] of m.parts.entries()){
+      const x=Math.floor(p.x/8),y=Math.floor(p.y/8)
+      assert.equal(m.image[x+y*m.width],alphabet[p.c])
+      assert.ok(p.size>0 && !p.shape.includes('NaN'))
+      assert.equal(fill(m,painted,i,(p.c+1)%m.colors.length),false)
+      assert.equal(fill(m,painted,i,p.c),true)
+    }
+    assert.equal(painted.length,m.parts.length)
+    assert.equal(new Set(m.parts.map(p=>p.c)).size,m.colors.length)
+  }
+})
+
+test('Neue Fotostufen unterstützen Querformat, Hochformat und Quadrat',()=>{
+  for(const [w,h,d] of [[144,96,3],[96,144,4],[120,120,4]]){
+    const data=comic(photoSample(Math.max(w,h)).slice(0,w*h*4),w,d,true)
+    const m=detailedMotif(restore(data))
+    assert.equal(m.w/m.h,w/h)
+    assert.ok(m.colors.length<=60 && m.colors.length>=2)
+    assert.ok(m.parts.every(p=>p.x>0&&p.x<m.w&&p.y>0&&p.y<m.h))
+    assert.doesNotMatch(drawing(m),/NaN|undefined/)
+  }
+})

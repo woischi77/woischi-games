@@ -5,11 +5,11 @@ import { el, ICONS, toast } from '../../js/core/ui.js';
 
 // Autofarben (gleiche Farbwelt wie Paket-Sortierer)
 const PALETTE = [
-  { base: '#ff4d5e', light: '#ff8a96', dark: '#c8293b' },
-  { base: '#3d9bff', light: '#86c1ff', dark: '#1f6fd0' },
+  { base: '#ff1641', light: '#ff8a96', dark: '#c8293b' },
+  { base: '#008bff', light: '#86c1ff', dark: '#1f6fd0' },
   { base: '#ffcc33', light: '#ffe183', dark: '#d79e00' },
-  { base: '#37d07a', light: '#80e6aa', dark: '#1d9a52' },
-  { base: '#a066ff', light: '#c39dff', dark: '#7238d6' },
+  { base: '#21d337', light: '#80e6aa', dark: '#1d9a52' },
+  { base: '#a628ef', light: '#c39dff', dark: '#7238d6' },
   { base: '#ff8a2b', light: '#ffb470', dark: '#d0600a' },
 ];
 const ANG = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
@@ -354,7 +354,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     ctx.strokeStyle = 'rgba(255,255,255,0.95)';
     ctx.lineWidth = s * 0.09; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(-L * 0.14, -Wd * 0.2); ctx.lineTo(-L * 0.02, 0); ctx.lineTo(-L * 0.14, Wd * 0.2);
+    ctx.moveTo(-L * 0.2, 0); ctx.lineTo(-L * 0.02, 0); ctx.moveTo(-L * 0.1, -Wd * 0.2); ctx.lineTo(-L * 0.02, 0); ctx.lineTo(-L * 0.1, Wd * 0.2);
     ctx.stroke();
     // Scheinwerfer + Rücklichter
     ctx.fillStyle = '#fff7c2';
@@ -420,6 +420,25 @@ export function start({ screen, stage, store, setSubtitle }) {
 
   function drawScene(now) {
     const s = G.s;
+    // Abendhimmel über der Laderampe
+    const horizon = G.roadY - s * 0.8;
+    if (horizon > 26) {
+      const step = W / 13;
+      ctx.fillStyle = '#ffde9a';
+      ctx.beginPath(); ctx.arc(W * 0.73, horizon * 0.42, Math.min(step, horizon * 0.28), 0, Math.PI * 2); ctx.fill();
+      const heights = [5, 8, 6, 3, 5, 7, 4, 6, 3, 2, 4, 7, 5];
+      heights.forEach((height, i) => {
+        const x = step * i, y = horizon * (1 - height / 10);
+        ctx.fillStyle = i % 2 ? '#3d6aa0' : '#4f8ac3';
+        rr(x, y, step + 1, horizon - y + 4, 3); ctx.fill();
+        for (let row = 0; y + 10 + row * 9 < horizon; row++) {
+          for (let col = 0; col < 3; col++) {
+            ctx.fillStyle = (i * 3 + row * 2 + col) % 5 < 2 ? '#ffda8b' : '#739bca66';
+            ctx.fillRect(x + step * (0.16 + col * 0.27), y + 5 + row * 9, step * 0.14, 4);
+          }
+        }
+      });
+    }
     // Straße oben
     const rg = ctx.createLinearGradient(0, G.roadY - s * 0.85, 0, G.roadY + s * 0.85);
     rg.addColorStop(0, '#454a6b'); rg.addColorStop(1, '#383c59');
@@ -439,7 +458,8 @@ export function start({ screen, stage, store, setSubtitle }) {
       ctx.strokeStyle = warn ? `rgba(255,90,110,${0.55 + 0.35 * Math.sin(now / 160)})` : 'rgba(255,255,255,0.35)';
       ctx.lineWidth = s * 0.05;
       rr(p.x - s * 0.52, p.y - s * 1.0, s * 1.04, s * 2.0, s * 0.18); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillStyle = '#354879ad'; ctx.fill();
+      ctx.fillStyle = warn ? '#ffabb2' : '#fff';
       ctx.font = `800 ${Math.round(s * 0.5)}px ui-rounded, -apple-system, system-ui, sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('P', p.x, p.y);
@@ -449,7 +469,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     const pad = G.ring * s;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     rr(G.lx - pad + s * 0.04, G.ly - pad + s * 0.12, G.lotW + pad * 2, G.lotH + pad * 2, s * 0.6); ctx.fill();
-    ctx.fillStyle = '#41456a';
+    ctx.fillStyle = '#707d9b';
     rr(G.lx - pad, G.ly - pad, G.lotW + pad * 2, G.lotH + pad * 2, s * 0.6); ctx.fill();
     // Mittellinie Ringstraße
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
@@ -459,9 +479,10 @@ export function start({ screen, stage, store, setSubtitle }) {
     ctx.setLineDash([]);
     // Parkfläche
     const lg = ctx.createLinearGradient(0, G.ly, 0, G.ly + G.lotH);
-    lg.addColorStop(0, '#565b85'); lg.addColorStop(1, '#4b4f76');
+    lg.addColorStop(0, '#dce9f5'); lg.addColorStop(1, '#bdd1e4');
     ctx.fillStyle = lg;
     rr(G.lx, G.ly, G.lotW, G.lotH, s * 0.25); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.07; ctx.stroke();
     // Markierungen
     ctx.strokeStyle = 'rgba(255,255,255,0.10)';
     ctx.lineWidth = Math.max(1, s * 0.035);
@@ -473,10 +494,12 @@ export function start({ screen, stage, store, setSubtitle }) {
     for (const [tx, ty] of [[G.lx - pad, G.ly - pad], [G.lx + G.lotW + pad, G.ly - pad], [G.lx - pad, G.ly + G.lotH + pad], [G.lx + G.lotW + pad, G.ly + G.lotH + pad]]) {
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.arc(tx + s * 0.05, ty + s * 0.1, s * 0.42, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#2fae5c';
+      ctx.fillStyle = '#147554';
       ctx.beginPath(); ctx.arc(tx, ty, s * 0.42, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#56d17f';
-      ctx.beginPath(); ctx.arc(tx - s * 0.1, ty - s * 0.1, s * 0.24, 0, Math.PI * 2); ctx.fill();
+      for (const [x, y, radius, color] of [[0.13, 0, 0.27, '#28af69'], [-0.13, 0.06, 0.24, '#4acb74'], [-0.05, -0.17, 0.24, '#7ce684'], [-0.12, -0.24, 0.07, '#cbf998']]) {
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(tx + s * x, ty + s * y, s * radius, 0, Math.PI * 2); ctx.fill();
+      }
     }
   }
 

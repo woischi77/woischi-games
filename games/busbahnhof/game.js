@@ -10,16 +10,16 @@ import { el, ICONS, toast } from '../../js/core/ui.js';
 
 // Farben (gleiche Farbwelt wie die anderen Spiele, erweitert auf 8)
 const PALETTE = [
-  { base: '#ff4d5e', light: '#ff9aa5', dark: '#c8293b' },
-  { base: '#3d9bff', light: '#93c8ff', dark: '#1f6fd0' },
-  { base: '#ffcc33', light: '#ffe58f', dark: '#d79e00' },
-  { base: '#37d07a', light: '#8beab2', dark: '#1d9a52' },
-  { base: '#a066ff', light: '#c9a6ff', dark: '#7238d6' },
-  { base: '#ff8a2b', light: '#ffbb7c', dark: '#d0600a' },
-  { base: '#2fd3e0', light: '#93f0f6', dark: '#1597a8' },
-  { base: '#ff6fc1', light: '#ffb0de', dark: '#d13f93' },
+  { base: '#ff1439', light: '#ff9aa5', dark: '#c8293b' },
+  { base: '#008aff', light: '#93c8ff', dark: '#1f6fd0' },
+  { base: '#ffce00', light: '#ffe58f', dark: '#d79e00' },
+  { base: '#23d935', light: '#8beab2', dark: '#1d9a52' },
+  { base: '#a329ed', light: '#c9a6ff', dark: '#7238d6' },
+  { base: '#ff7600', light: '#ffbb7c', dark: '#d0600a' },
+  { base: '#00deed', light: '#93f0f6', dark: '#1597a8' },
+  { base: '#ff32ac', light: '#ffb0de', dark: '#d13f93' },
 ];
-const HIDDEN = { base: '#3b3e57', light: '#62667f', dark: '#23253a' };
+const HIDDEN = { base: '#17192a', light: '#454560', dark: '#23253a' };
 const FONT = 'ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif';
 const RING = 0.62;          // Abstand Ringstraße vom Feldrand (Einheiten)
 const BOARD_GAP = 55;       // ms zwischen zwei einsteigenden Fahrgästen
@@ -82,17 +82,17 @@ function along(path, d) {
 }
 
 const SVG = {
-  crane: '<svg viewBox="0 0 48 48"><path d="M10 42V10h26" fill="none" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18l8-8M18 18l8-8M26 18l8-8" stroke="#e0a800" stroke-width="3"/><path d="M34 10v10" stroke="#fff" stroke-width="2.5"/><path d="M30 20h8l-1 4a3 3 0 01-6 0z" fill="#fff"/><rect x="24" y="30" width="20" height="10" rx="3" fill="#ff4d5e"/><rect x="27" y="32" width="5" height="4" rx="1" fill="#2a3550"/><rect x="34" y="32" width="5" height="4" rx="1" fill="#2a3550"/><rect x="4" y="40" width="14" height="4" rx="2" fill="#fff" opacity=".8"/></svg>',
+  crane: '<svg viewBox="0 0 48 48"><path d="M10 42V10h26" fill="none" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 18l8-8M18 18l8-8M26 18l8-8" stroke="#e0a800" stroke-width="3"/><path d="M34 10v10" stroke="#fff" stroke-width="2.5"/><path d="M30 20h8l-1 4a3 3 0 01-6 0z" fill="#fff"/><rect x="24" y="30" width="20" height="10" rx="3" fill="#ff1439"/><rect x="27" y="32" width="5" height="4" rx="1" fill="#2a3550"/><rect x="34" y="32" width="5" height="4" rx="1" fill="#2a3550"/><rect x="4" y="40" width="14" height="4" rx="2" fill="#fff" opacity=".8"/></svg>',
   mix: '<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h22l-5-5M30 16l-5 5" stroke="#fff" stroke-width="5"/><path d="M40 32H18l5-5M18 32l5 5" stroke="#ffd43b" stroke-width="5"/></svg>',
-  slot: '<svg viewBox="0 0 48 48"><rect x="6" y="8" width="22" height="32" rx="5" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 4"/><circle cx="35" cy="30" r="10" fill="#37d07a" stroke="#fff" stroke-width="3"/><path d="M35 24v12M29 30h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+  slot: '<svg viewBox="0 0 48 48"><rect x="6" y="8" width="22" height="32" rx="5" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="5 4"/><circle cx="35" cy="30" r="10" fill="#23d935" stroke="#fff" stroke-width="3"/><path d="M35 24v12M29 30h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
 };
 
 function introArt(kind) {
   const bus = (x, y, rot, c, q) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-11" width="52" height="22" rx="7" fill="${c}"/><rect x="-20" y="-6" width="36" height="12" rx="4" fill="rgba(255,255,255,.35)"/><rect x="18" y="-9" width="6" height="18" rx="2" fill="#2a3550"/>${q ? '<text x="0" y="6" font-size="16" font-weight="900" fill="#fff" text-anchor="middle" transform="rotate(' + -rot + ')">?</text>' : '<path d="M-8 0h14M1-5l6 5-6 5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'}</g>`;
-  if (kind === 'diag') return `<svg viewBox="0 0 200 110">${bus(60, 60, -45, '#3d9bff')}${bus(140, 55, 45, '#ff8a2b')}${bus(100, 85, 0, '#37d07a')}</svg>`;
-  if (kind === 'hidden') return `<svg viewBox="0 0 200 110">${bus(60, 55, 0, '#3b3e57', 1)}<path d="M96 55h14" stroke="#a066ff" stroke-width="4" stroke-linecap="round"/><path d="M104 48l7 7-7 7" stroke="#a066ff" stroke-width="4" fill="none" stroke-linecap="round"/>${bus(150, 55, 0, '#ff6fc1')}</svg>`;
-  if (kind === 'tunnel') return `<svg viewBox="0 0 200 110"><rect x="20" y="30" width="50" height="50" rx="14" fill="#5b7bd6"/><rect x="58" y="36" width="12" height="38" rx="5" fill="#1d2140"/><circle cx="34" cy="30" r="12" fill="#fff"/><text x="34" y="35" font-size="14" font-weight="900" text-anchor="middle" fill="#3b4ba8">3</text>${bus(105, 55, 0, '#ffcc33')}<path d="M140 55h30M162 47l8 8-8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>`;
-  if (kind === 'belt') return `<svg viewBox="0 0 200 110"><rect x="10" y="40" width="180" height="50" rx="10" fill="#2d3050"/><rect x="4" y="34" width="30" height="62" rx="12" fill="#5b7bd6"/><rect x="166" y="34" width="30" height="62" rx="12" fill="#5b7bd6"/>${bus(70, 65, -90, '#ff4d5e')}${bus(100, 65, -90, '#3d9bff')}${bus(130, 65, -90, '#37d07a')}<path d="M100 30V8M92 15l8-8 8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (kind === 'diag') return `<svg viewBox="0 0 200 110">${bus(60, 60, -45, '#008aff')}${bus(140, 55, 45, '#ff7600')}${bus(100, 85, 0, '#23d935')}</svg>`;
+  if (kind === 'hidden') return `<svg viewBox="0 0 200 110">${bus(60, 55, 0, '#17192a', 1)}<path d="M96 55h14" stroke="#a329ed" stroke-width="4" stroke-linecap="round"/><path d="M104 48l7 7-7 7" stroke="#a329ed" stroke-width="4" fill="none" stroke-linecap="round"/>${bus(150, 55, 0, '#ff32ac')}</svg>`;
+  if (kind === 'tunnel') return `<svg viewBox="0 0 200 110"><rect x="20" y="30" width="50" height="50" rx="14" fill="#5b7bd6"/><rect x="58" y="36" width="12" height="38" rx="5" fill="#1d2140"/><circle cx="34" cy="30" r="12" fill="#fff"/><text x="34" y="35" font-size="14" font-weight="900" text-anchor="middle" fill="#3b4ba8">3</text>${bus(105, 55, 0, '#ffce00')}<path d="M140 55h30M162 47l8 8-8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>`;
+  if (kind === 'belt') return `<svg viewBox="0 0 200 110"><rect x="10" y="40" width="180" height="50" rx="10" fill="#2d3050"/><rect x="4" y="34" width="30" height="62" rx="12" fill="#5b7bd6"/><rect x="166" y="34" width="30" height="62" rx="12" fill="#5b7bd6"/>${bus(70, 65, -90, '#ff1439')}${bus(100, 65, -90, '#008aff')}${bus(130, 65, -90, '#23d935')}<path d="M100 30V8M92 15l8-8 8 8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return `<svg viewBox="0 0 200 90"><g transform="translate(14 18) scale(1.1)">${SVG.crane.replace('<svg viewBox="0 0 48 48">', '').replace('</svg>', '')}</g><g transform="translate(76 18) scale(1.1)"><rect width="48" height="48" rx="14" fill="#7a5cff"/>${SVG.mix.replace('<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">', '<g fill="none" stroke-linecap="round" stroke-linejoin="round">').replace('</svg>', '</g>')}</g><g transform="translate(138 18) scale(1.1)">${SVG.slot.replace('<svg viewBox="0 0 48 48">', '').replace('</svg>', '')}</g></svg>`;
 }
 
@@ -160,7 +160,7 @@ export function start({ screen, stage, store, setSubtitle }) {
 
   function paxLeft() { return S.queue.length - S.qi; }
   function updateSubtitle() {
-    setSubtitle(`Level ${level}${S.hard ? ' · SCHWER' : ''} · ${paxLeft()} Fahrgäste`);
+    setSubtitle(`Level ${level}${S.hard ? ' · Schwer' : ''} · ${paxLeft()} ${paxLeft() === 1 ? 'Fahrgast' : 'Fahrgäste'}`);
   }
 
   function updateBar() {
@@ -215,39 +215,22 @@ export function start({ screen, stage, store, setSubtitle }) {
 
   // Warteschlange: Zickzack-Gasse mit Absperrkordeln
   function buildQueuePath() {
-    const ps = Math.max(10, Math.min(G.u * 0.62, 17));
-    const laneW = ps * 2.25, gap = ps * 0.45;
-    const step = laneW + gap;
-    const top = G.oy + 8, bottom = G.oy + G.QH - 6;
-    const rows = Math.max(2, Math.floor((bottom - top) / step));
-    const r = step / 2;
-    const xl = 14 + r, xr = W - 14 - r;
-    const row0 = bottom - laneW / 2 - 2;
-    const pts = [];
-    const add = (x, y) => pts.push({ x, y });
-    const gx = W * 0.5;
-    add(gx, row0);
-    for (let k = 0; k < rows; k++) {
-      const y = row0 - k * step;
-      const toRight = k % 2 === 0;
-      const ex = toRight ? xr : xl;
-      add(ex, y);
-      if (k === rows - 1) { add(toRight ? W + 200 : -200, y); break; }
-      const cx = ex, cy = y - r;
-      for (let a = 1; a <= 12; a++) {
-        const t = (a / 12) * Math.PI;
-        const ang = toRight ? Math.PI / 2 - t : Math.PI / 2 + t;
-        add(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
-      }
-    }
-    G.q = { path: measured(pts), ps, laneW, gap, rows, gate: { x: gx, y: row0 }, spacing: ps * 0.66 };
+    const ps = Math.min(20, G.QH / 7.6, W / 16);
+    const laneW = ps * 3.1, gap = ps * 0.55;
+    const edge = laneW / 2 + 9;
+    const top = G.oy + edge, bottom = G.oy + G.QH - edge;
+    const gate = { x: W * 0.31, y: bottom };
+    const path = rounded([gate, { x: W - edge, y: bottom },
+      { x: W - edge, y: top }, { x: W * 0.54, y: top }, { x: -ps, y: top }], 4);
+    G.q = { path, ps, laneW, gap, gate, spacing: ps * 0.9, columns: 3 };
   }
 
   function queuePos(i) {
     const rel = i - V.qv;
-    const d = Math.max(0, rel) / 2 * G.q.spacing;
-    const p = along(G.q.path, d);
-    const side = (i % 2 ? 1 : -1) * G.q.laneW * 0.22 + (hash(i) - 0.5) * G.q.ps * 0.18;
+    const q = G.q;
+    const d = Math.max(0, rel) / q.columns * q.spacing;
+    const p = along(q.path, d);
+    const side = (i % q.columns - 1) * q.ps * 0.93;
     const nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
     return { x: p.x + nx * side + (hash(i + 7) - 0.5) * G.q.ps * 0.15, y: p.y + ny * side, d };
   }
@@ -280,7 +263,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     for (const wx of [-L / 2 + u * 0.36, L / 2 - u * 0.4]) for (const wy of [-1, 1]) { r(wx - u * 0.15, wy * Wd / 2 - u * 0.085, u * 0.3, u * 0.17, u * 0.06); g.fill(); }
     // Karosserie
     const bg = g.createLinearGradient(0, -Wd / 2, 0, Wd / 2);
-    bg.addColorStop(0, p.light); bg.addColorStop(0.35, p.base); bg.addColorStop(1, p.dark);
+    bg.addColorStop(0, p.light); bg.addColorStop(0.19, p.base); bg.addColorStop(0.72, p.base); bg.addColorStop(1, p.dark);
     g.fillStyle = bg;
     r(-L / 2, -Wd / 2, L, Wd, u * 0.2); g.fill();
     g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = Math.max(1, u * 0.03);
@@ -295,9 +278,9 @@ export function start({ screen, stage, store, setSubtitle }) {
     }
     // Dach
     const rg = g.createLinearGradient(0, -Wd * 0.3, 0, Wd * 0.3);
-    rg.addColorStop(0, 'rgba(255,255,255,0.55)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.22)'); rg.addColorStop(1, 'rgba(255,255,255,0.08)');
+    rg.addColorStop(0, p.light); rg.addColorStop(0.18, p.base); rg.addColorStop(1, p.base);
     g.fillStyle = rg;
-    r(-L / 2 + u * 0.12, -Wd * 0.3, L - u * 0.42, Wd * 0.6, u * 0.13); g.fill();
+    r(-L / 2 + u * 0.08, -Wd * 0.34, L - u * 0.35, Wd * 0.68, u * 0.09); g.fill();
     // Frontscheibe, Heckscheibe, Lichter
     g.fillStyle = hidden ? '#161827' : '#273352';
     r(L / 2 - u * 0.25, -Wd * 0.4, u * 0.17, Wd * 0.8, u * 0.07); g.fill();
@@ -310,15 +293,14 @@ export function start({ screen, stage, store, setSubtitle }) {
     r(L / 2 - u * 0.06, Wd * 0.28, u * 0.05, Wd * 0.17, u * 0.02); g.fill();
     if (!hidden) {
       // Pfeil auf dem Dach
-      const al = Math.min(L * 0.55, u * 0.95), ah = u * 0.26;
-      const x0 = -al / 2 - u * 0.08, x1 = al / 2 - u * 0.08;
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const [col, lw] of [['rgba(0,0,0,0.28)', u * 0.2], ['#fff', u * 0.11]]) {
-        g.strokeStyle = col; g.lineWidth = lw;
-        g.beginPath(); g.moveTo(x0, 0); g.lineTo(x1, 0);
-        g.moveTo(x1 - ah, -ah); g.lineTo(x1, 0); g.lineTo(x1 - ah, ah);
-        g.stroke();
-      }
+      const a = Math.min(L * 0.31, u * 0.49);
+      g.save(); g.translate(-u * 0.08, 0);
+      g.beginPath(); g.moveTo(-a, -u * 0.08); g.lineTo(a - u * 0.24, -u * 0.08);
+      g.lineTo(a - u * 0.24, -u * 0.21); g.lineTo(a, 0);
+      g.lineTo(a - u * 0.24, u * 0.21); g.lineTo(a - u * 0.24, u * 0.08);
+      g.lineTo(-a, u * 0.08); g.closePath();
+      g.lineJoin = 'round'; g.strokeStyle = '#17203a99'; g.lineWidth = u * 0.045; g.stroke();
+      g.fillStyle = '#fff'; g.fill(); g.restore();
     }
     c.ox = L / 2 + pad; c.oy = Wd / 2 + pad;
     sprites.set(key, c);
@@ -338,21 +320,20 @@ export function start({ screen, stage, store, setSubtitle }) {
     const p = PALETTE[color];
     g.fillStyle = 'rgba(0,0,0,0.2)';
     g.beginPath(); g.ellipse(0, sz * 0.5, sz * 0.4, sz * 0.13, 0, 0, Math.PI * 2); g.fill();
-    // Körper
-    const bg = g.createLinearGradient(-sz * 0.4, 0, sz * 0.4, 0);
-    bg.addColorStop(0, p.light); bg.addColorStop(0.45, p.base); bg.addColorStop(1, p.dark);
-    g.fillStyle = bg;
-    g.beginPath(); g.ellipse(0, sz * 0.18, sz * 0.38, sz * 0.36, 0, 0, Math.PI * 2); g.fill();
-    // Kopf
-    g.fillStyle = '#ffd9b5';
-    g.beginPath(); g.arc(0, -sz * 0.26, sz * 0.27, 0, Math.PI * 2); g.fill();
-    // Mütze in Gruppenfarbe
-    g.fillStyle = p.base;
-    g.beginPath(); g.arc(0, -sz * 0.3, sz * 0.28, Math.PI * 1.02, Math.PI * 1.98); g.fill();
-    g.fillStyle = p.dark;
-    g.beginPath(); g.ellipse(0, -sz * 0.31, sz * 0.3, sz * 0.07, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.7)';
-    g.beginPath(); g.arc(-sz * 0.08, -sz * 0.43, sz * 0.06, 0, Math.PI * 2); g.fill();
+    // Kleine Spielfiguren mit Licht von links oben
+    g.scale(sz, sz);
+    function ball(x, y, radius) {
+      const paint = g.createRadialGradient(x - radius * 0.35, y - radius * 0.42, 0, x, y, radius);
+      paint.addColorStop(0, p.light); paint.addColorStop(0.58, p.base); paint.addColorStop(1, p.dark);
+      g.fillStyle = paint;
+      g.beginPath(); g.arc(x, y, radius, 0, Math.PI * 2); g.fill();
+    }
+    for (const sign of [-1, 1]) {
+      ball(sign * 0.15, 0.43, 0.15);
+      ball(sign * 0.31, 0.14, 0.14);
+    }
+    ball(0, 0.17, 0.3);
+    ball(0, -0.21, 0.45);
     c.o = sz * 0.75; c.oy = sz * 0.82;
     sprites.set(key, c);
     return c;
@@ -543,21 +524,16 @@ export function start({ screen, stage, store, setSubtitle }) {
   function drawPlaza(now) {
     const q = G.q;
     const top = G.oy + 2, h = G.QH - 4;
-    // Platz mit Pflaster
     const pg = ctx.createLinearGradient(0, top, 0, top + h);
-    pg.addColorStop(0, '#fde9c4'); pg.addColorStop(1, '#f4d6a0');
+    pg.addColorStop(0, '#9ade63'); pg.addColorStop(1, '#66b548');
     ctx.fillStyle = pg;
-    rr(2, top, W - 4, h, 20); ctx.fill();
+    ctx.fillRect(0, 0, W, top + h + 14);
     ctx.save();
-    rr(2, top, W - 4, h, 20); ctx.clip();
-    ctx.strokeStyle = 'rgba(160,110,50,0.10)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    const tile = 18;
-    for (let y = top; y < top + h; y += tile) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-    for (let x = 0; x < W; x += tile) { ctx.moveTo(x, top); ctx.lineTo(x, top + h); }
-    ctx.stroke();
-    // Gasse: Kordel außen, Boden innen
+    for (let i = 0; i < 95; i++) {
+      const x = hash(i) * W, y = top + hash(i + 245) * h;
+      ctx.fillStyle = i % 4 ? '#437d2936' : '#faffab66';
+      ctx.beginPath(); ctx.ellipse(x, y, 3, 1.6, i, 0, Math.PI * 2); ctx.fill();
+    }
     const trace = () => {
       ctx.beginPath();
       const pts = q.path.pts;
@@ -565,26 +541,14 @@ export function start({ screen, stage, store, setSubtitle }) {
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     };
     ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
-    trace(); ctx.strokeStyle = 'rgba(120,70,30,0.18)'; ctx.lineWidth = q.laneW + q.gap * 0.9 + 3; ctx.stroke();
-    trace(); ctx.strokeStyle = '#e8485e'; ctx.lineWidth = q.laneW + q.gap * 0.6; ctx.stroke();
-    trace(); ctx.strokeStyle = '#ecd2a8'; ctx.lineWidth = q.laneW; ctx.stroke();
-    // Pfosten
-    const post = (x, y) => {
-      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.arc(x + 1, y + 1.5, q.ps * 0.17, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#c9cede'; ctx.beginPath(); ctx.arc(x, y, q.ps * 0.17, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - q.ps * 0.05, y - q.ps * 0.05, q.ps * 0.07, 0, Math.PI * 2); ctx.fill();
-    };
-    const off = q.laneW / 2 + q.gap * 0.3;
-    for (let d = q.ps * 2; d < q.path.len; d += q.ps * 3.2) {
-      const p = along(q.path, d);
-      if (p.x < -10 || p.x > W + 10) continue;
-      const nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
-      post(p.x + nx * off, p.y + ny * off);
-      post(p.x - nx * off, p.y - ny * off);
-    }
+    ctx.shadowColor = '#25344785'; ctx.shadowBlur = 7; ctx.shadowOffsetY = 5;
+    trace(); ctx.strokeStyle = '#8796b7'; ctx.lineWidth = q.laneW + 9; ctx.stroke();
+    ctx.shadowBlur = ctx.shadowOffsetY = 0;
+    trace(); ctx.strokeStyle = '#fff'; ctx.lineWidth = q.laneW + 6; ctx.stroke();
+    trace(); ctx.strokeStyle = '#52617d'; ctx.lineWidth = q.laneW; ctx.stroke();
     ctx.restore();
     // Haltestellenschild links vom Eingang
-    const sx = q.gate.x - q.laneW * 1.4, sy = q.gate.y;
+    const sx = q.gate.x - q.laneW * 0.74, sy = q.gate.y;
     ctx.fillStyle = '#9aa0bd'; rr(sx - 1.5, sy - q.ps * 0.6, 3, q.ps * 1.1, 1.5); ctx.fill();
     ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(sx, sy - q.ps * 0.75, q.ps * 0.55, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#1d9a52'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - q.ps * 0.75, q.ps * 0.45, 0, Math.PI * 2); ctx.stroke();
@@ -597,7 +561,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     const q = G.q;
     const walking = Math.abs(S.qi - V.qv) > 0.05;
     let last = S.qi;
-    while (last < S.queue.length && (last - V.qv) / 2 * q.spacing < q.path.len - 4) last++;
+    while (last < S.queue.length && (last - V.qv) / q.columns * q.spacing < q.path.len - 4) last++;
     for (let i = last - 1; i >= S.qi; i--) {
       const p = queuePos(i);
       if (p.x < -q.ps || p.x > W + q.ps) continue;
@@ -608,23 +572,23 @@ export function start({ screen, stage, store, setSubtitle }) {
     // Wie viele warten noch außerhalb des Bildes?
     const hiddenCount = S.queue.length - last;
     if (hiddenCount > 0) {
-      const end = along(q.path, Math.min(q.path.len, (q.rows % 2 ? W - 30 : 30)));
-      const tx = q.rows % 2 ? W - 34 : 34;
-      const ty = q.gate.y - (q.rows - 1) * (q.laneW + q.gap);
+      const tx = 32, ty = q.path.pts[q.path.pts.length - 1].y;
       ctx.fillStyle = 'rgba(43,35,80,0.85)';
       rr(tx - 24, ty - 11, 48, 22, 11); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = `800 12px ${FONT}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(`+${hiddenCount}`, tx, ty + 0.5);
-      void end;
+
     }
   }
 
   function drawBays(now) {
-    const u = G.u;
     // Asphaltfläche der Haltestelle
-    ctx.fillStyle = '#464a75';
-    rr(2, G.baysTop - 6, W - 4, G.ring.y0 - G.baysTop + 6 + u * 0.45, 18); ctx.fill();
+    ctx.fillStyle = '#8994ae';
+    const bottom = G.baysTop + G.BH + 25;
+    rr(0, G.baysTop - 6, W, G.BH + 31, 12); ctx.fill();
+    ctx.fillRect(0, bottom - 14, W, 14);
+    ctx.fillStyle = '#f9fcff'; ctx.fillRect(0, bottom - 3, W, 3);
     const used = S.bays.filter((id, i) => i > 0 && id >= 0).length;
     const openN = S.open.filter(Boolean).length;
     for (let i = 0; i < BAY_COUNT; i++) {
@@ -643,11 +607,16 @@ export function start({ screen, stage, store, setSubtitle }) {
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VIP', 0, 1);
         ctx.restore();
       } else if (S.open[i]) {
-        ctx.fillStyle = '#5a5f8f'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();
+        ctx.fillStyle = '#596987'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();
         const warn = used >= openN - 2 && S.bays[i] < 0;
         ctx.strokeStyle = warn ? `rgba(255,110,125,${0.55 + 0.4 * Math.sin(now / 150)})` : 'rgba(255,255,255,0.28)';
         ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+        ctx.fillStyle = warn ? '#ff9c96' : '#80e7c7';
+        rr(cx - r.w * 0.25, r.y + 4, r.w * 0.5, 3, 1.5); ctx.fill();
+        ctx.strokeStyle = '#d5fff9a6'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, r.w * 0.32, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#d5fff9ca';
         ctx.font = `900 ${Math.round(r.w * 0.5)}px ${FONT}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('H', r.x + r.w / 2, r.y + r.h / 2);
@@ -655,7 +624,7 @@ export function start({ screen, stage, store, setSubtitle }) {
         ctx.fillStyle = 'rgba(255,255,255,0.06)'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();
         ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
         const cx = r.x + r.w / 2, cy = r.y + r.h / 2, rad = Math.min(r.w * 0.28, 12);
-        ctx.fillStyle = inv.slot ? '#37d07a' : '#7d80a0';
+        ctx.fillStyle = inv.slot ? '#23d935' : '#7d80a0';
         ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(cx - rad * 0.5, cy); ctx.lineTo(cx + rad * 0.5, cy); ctx.moveTo(cx, cy - rad * 0.5); ctx.lineTo(cx, cy + rad * 0.5); ctx.stroke();
@@ -686,28 +655,12 @@ export function start({ screen, stage, store, setSubtitle }) {
     }
   }
 
-  function drawLot(now) {
-    const u = G.u, R = G.ring;
-    const pad = u * 0.45;
-    // Ringstraße
-    ctx.fillStyle = 'rgba(15,10,40,0.35)';
-    rr(R.x0 - pad + 2, R.y0 - pad + 5, R.x1 - R.x0 + pad * 2, R.y1 - R.y0 + pad * 2, u * 0.9); ctx.fill();
-    ctx.fillStyle = '#464a75';
-    rr(R.x0 - pad, R.y0 - pad, R.x1 - R.x0 + pad * 2, R.y1 - R.y0 + pad * 2, u * 0.9); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = Math.max(1.5, u * 0.06);
-    ctx.setLineDash([u * 0.35, u * 0.3]);
-    rr(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0, u * 0.55); ctx.stroke();
-    ctx.setLineDash([]);
-    // Abstellfläche
-    const fx0 = X(0) - u * 0.05, fy0 = Y(0) - u * 0.05;
-    const fh = (S.belt ? BELT.bot : FH) * u + u * 0.1;
-    const lg = ctx.createLinearGradient(0, fy0, 0, fy0 + fh);
-    lg.addColorStop(0, '#e9ecf8'); lg.addColorStop(1, '#d6dbef');
-    ctx.fillStyle = lg;
-    rr(fx0, fy0, FW * u + u * 0.1, fh, u * 0.35); ctx.fill();
-    // feine Markierungspunkte
-    ctx.fillStyle = 'rgba(80,90,140,0.13)';
-    for (let x = 1; x < FW; x++) for (let y = 1; y < FH; y++) { ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(1, u * 0.05), 0, Math.PI * 2); ctx.fill(); }
+  function drawLot() {
+    const top = G.baysTop + G.BH + 25;
+    const floor = ctx.createLinearGradient(0, top, 0, H);
+    floor.addColorStop(0, '#afbdd4'); floor.addColorStop(0.045, '#cdd9e9'); floor.addColorStop(1, '#e3ebf5');
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, top, W, H - top);
   }
 
   function drawTunnels(now) {
@@ -762,8 +715,8 @@ export function start({ screen, stage, store, setSubtitle }) {
     for (const [ax, dirSign] of [[BELT.x0, 1], [BELT.x1, -1]]) {
       const w = u * 0.95, h = y1 - y0 + u * 0.5;
       const cx = X(ax) - dirSign * w / 2 + dirSign * u * 0.08;
-      const g = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
-      g.addColorStop(0, dirSign > 0 ? '#3d55a8' : '#8fa8ff'); g.addColorStop(1, dirSign > 0 ? '#8fa8ff' : '#3d55a8');
+      const g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, '#758ed7'); g.addColorStop(0.35, '#dbf6ff'); g.addColorStop(1, '#4562a9');
       ctx.fillStyle = 'rgba(20,16,50,0.3)'; rr(cx - w / 2 + 2, y0 - u * 0.25 + 4, w, h, u * 0.35); ctx.fill();
       ctx.fillStyle = g; rr(cx - w / 2, y0 - u * 0.25, w, h, u * 0.35); ctx.fill();
       ctx.fillStyle = '#1b1e3a'; rr(cx + dirSign * (w / 2 - u * 0.22) - u * 0.11, y0 + u * 0.05, u * 0.22, h - u * 0.6, u * 0.1); ctx.fill();
@@ -783,7 +736,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     ctx.clearRect(0, 0, W, H);
     if (!G) return;
     drawPlaza(now);
-    drawLot(now);
+    drawLot();
     drawBays(now);
 
     const still = [], belt = [], moving = [], inBay = [];

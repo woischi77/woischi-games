@@ -1,7 +1,7 @@
 // Service Worker: macht die App offline spielbar.
 // Bei jeder Änderung an Dateien VERSION erhöhen, damit iPhones das Update laden.
 const CACHE_PREFIX = `woischi-games:${self.registration.scope}:`;
-const VERSION = CACHE_PREFIX + 'v5';
+const VERSION = CACHE_PREFIX + 'v6';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/games.js', 'js/core/storage.js', 'js/core/sound.js', 'js/core/ui.js',

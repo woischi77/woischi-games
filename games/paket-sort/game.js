@@ -5,11 +5,11 @@ import { el, ICONS, toast } from '../../js/core/ui.js';
 
 // Farbe + Symbol je Paketsorte (Symbol hilft bei Farbschwäche)
 const PALETTE = [
-  { base: '#ff4d5e', dark: '#c8293b', sym: 'heart' },
-  { base: '#3d9bff', dark: '#1f6fd0', sym: 'circle' },
+  { base: '#ff1641', dark: '#c8293b', sym: 'heart' },
+  { base: '#008bff', dark: '#1f6fd0', sym: 'circle' },
   { base: '#ffcc33', dark: '#d79e00', sym: 'star' },
-  { base: '#37d07a', dark: '#1d9a52', sym: 'triangle' },
-  { base: '#a066ff', dark: '#7238d6', sym: 'diamond' },
+  { base: '#21d337', dark: '#1d9a52', sym: 'triangle' },
+  { base: '#a628ef', dark: '#7238d6', sym: 'diamond' },
   { base: '#ff8a2b', dark: '#d0600a', sym: 'square' },
   { base: '#ff7cc8', dark: '#d84b9d', sym: 'plus' },
   { base: '#2fd3d0', dark: '#139c9a', sym: 'ring' },
@@ -160,7 +160,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     if (glow) { ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = s * 0.35 * glow; }
     // Körper
     const g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, p.base); g.addColorStop(1, p.dark);
+    g.addColorStop(0, p.base); g.addColorStop(0.7, p.base); g.addColorStop(1, p.dark);
     ctx.fillStyle = g;
     rr(x, y, s, h, rad); ctx.fill();
     if (glow) ctx.restore();
@@ -168,10 +168,17 @@ export function start({ screen, stage, store, setSubtitle }) {
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     rr(x + s * 0.06, y + s * 0.04, s * 0.88, h * 0.18, rad * 0.7); ctx.fill();
     // Klebeband
-    ctx.fillStyle = 'rgba(0,0,0,0.14)';
-    ctx.fillRect(x + s * 0.44, y, s * 0.12, h);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.fillRect(x + s * 0.44, y, s * 0.03, h);
+    ctx.fillStyle = '#51233838';
+    ctx.fillRect(x, y + h * 0.24, s, h * 0.035);
+    ctx.fillStyle = '#fff2c9bb';
+    ctx.fillRect(x + s * 0.43, y, s * 0.14, h * 0.52);
+    ctx.fillStyle = '#ffffff88';
+    ctx.fillRect(x + s * 0.44, y, s * 0.035, h * 0.52);
+    // Versandcode
+    ctx.fillStyle = '#25173c66';
+    for (const tick of [0, 3, 5, 9, 12, 14, 18]) {
+      ctx.fillRect(x + s * (0.68 + tick / 100), y + h * 0.69, s * (tick % 3 ? 0.012 : 0.023), h * 0.13);
+    }
     // Etikett mit Symbol
     const lx = x + s * 0.12, ly = y + h * 0.36, lw = s * 0.28, lh = h * 0.46;
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -191,12 +198,19 @@ export function start({ screen, stage, store, setSubtitle }) {
     const x = r.x + dx;
     const isHint = hint && (hint.from === i || hint.to === i);
     // Rollcontainer (Glas-Look)
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    const glass = ctx.createLinearGradient(x, 0, x + r.w, 0);
+    glass.addColorStop(0, '#efffffcc');
+    glass.addColorStop(0.13, '#ffffff63');
+    glass.addColorStop(0.8, '#2762a93d');
+    glass.addColorStop(1, '#fff9');
+    ctx.fillStyle = glass;
     rr(x, r.y, r.w, r.h, L.s * 0.2); ctx.fill();
     ctx.lineWidth = Math.max(2, L.s * 0.04);
-    ctx.strokeStyle = isHint ? `rgba(255,230,90,${0.6 + 0.4 * Math.sin(now / 120)})` : 'rgba(255,255,255,0.28)';
+    ctx.strokeStyle = isHint ? `rgba(255,230,90,${0.6 + 0.4 * Math.sin(now / 120)})` : '#fff';
     if (isHint) ctx.lineWidth *= 2;
     ctx.stroke();
+    ctx.fillStyle = '#ffffff55';
+    rr(x + r.w * 0.08, r.y + r.w * 0.14, r.w * 0.045, r.h * 0.23, r.w * 0.022); ctx.fill();
     // Bodenplatte
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     rr(x - L.s * 0.06, r.y + r.h - L.s * 0.02, r.w + L.s * 0.12, L.s * 0.12, L.s * 0.06); ctx.fill();
@@ -213,7 +227,8 @@ export function start({ screen, stage, store, setSubtitle }) {
       if (!rowRects.length) continue;
       const y = rowRects[0].y + L.tubeH + L.s * 0.08;
       const g = ctx.createLinearGradient(0, y, 0, y + L.s * 0.22);
-      g.addColorStop(0, '#c9915a'); g.addColorStop(1, '#8a5a30');
+      g.addColorStop(0, '#ffdc94'); g.addColorStop(0.32, '#ffba68');
+      g.addColorStop(0.36, '#c97c49'); g.addColorStop(1, '#904034');
       ctx.fillStyle = g;
       rr(L.s * 0.15, y, W - L.s * 0.3, L.s * 0.2, L.s * 0.08); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.25)';

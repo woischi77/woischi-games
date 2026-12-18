@@ -50,7 +50,7 @@ function showMenu() {
 async function openGame(g) {
   clear();
   const screen = el(`
-    <div class="screen">
+    <div class="screen" data-game="${g.id}">
       <div class="game-bar">
         <button class="round-btn" data-act="back" aria-label="Zurück">${ICONS.back}</button>
         <div class="title"><b>${g.title}</b><span></span></div>

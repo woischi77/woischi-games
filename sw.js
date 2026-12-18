@@ -1,6 +1,7 @@
 // Service Worker: macht die App offline spielbar.
 // Bei jeder Änderung an Dateien VERSION erhöhen, damit iPhones das Update laden.
-const VERSION = 'v4';
+const CACHE_PREFIX = `woischi-games:${self.registration.scope}:`;
+const VERSION = CACHE_PREFIX + 'v5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/games.js', 'js/core/storage.js', 'js/core/sound.js', 'js/core/ui.js',
@@ -16,7 +17,9 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys
+      .filter((k) => k.startsWith(CACHE_PREFIX) && k !== VERSION)
+      .map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -31,6 +34,6 @@ self.addEventListener('fetch', (e) => {
         caches.open(VERSION).then((c) => c.put(e.request, copy));
         return res;
       })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+      .catch(() => caches.match(e.request, { cacheName: VERSION, ignoreSearch: true }))
   );
 });

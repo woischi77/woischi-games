@@ -64,6 +64,8 @@ async function openGame(g) {
   const sub = screen.querySelector('.title span');
 
   const mod = await g.load();
+  // Während des Imports kann der Spieler bereits zurück im Menü sein.
+  if (!screen.isConnected) return;
   current = mod.start({
     screen,
     stage: screen.querySelector('.game-stage'),

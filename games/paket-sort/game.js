@@ -37,8 +37,10 @@ export function start({ screen, stage, store, setSubtitle }) {
   let tubes, history, selected, anims, particles, shakes, doneFx, hint, usedUndo, usedHint, won, busyUntil;
   let W = 0, H = 0, dpr = 1, L = null;
   let running = true;
+  let winTimer;
 
   function newLevel() {
+    clearTimeout(winTimer);
     tubes = generateLevel(level);
     history = [];
     selected = -1;
@@ -367,10 +369,15 @@ export function start({ screen, stage, store, setSubtitle }) {
     }
     if (!won && isWon(tubes)) {
       won = true;
-      setTimeout(() => {
+      const stars = usedHint ? 1 : usedUndo ? 2 : 3;
+      const best = store.get('stars', {});
+      best[level] = Math.max(best[level] || 0, stars);
+      store.set('stars', best);
+      store.set('level', level + 1);
+      winTimer = setTimeout(() => {
         sfx.win();
         for (let k = 0; k < 4; k++) burst(W * (0.2 + 0.2 * k), H * 0.4, 40, PALETTE.map((p) => p.base));
-        showWin();
+        showWin(stars);
       }, 450);
     }
   }
@@ -399,12 +406,7 @@ export function start({ screen, stage, store, setSubtitle }) {
     sfx.tap();
   }
 
-  function showWin() {
-    const stars = usedHint ? 1 : usedUndo ? 2 : 3;
-    const best = store.get('stars', {});
-    best[level] = Math.max(best[level] || 0, stars);
-    store.set('stars', best);
-    store.set('level', level + 1);
+  function showWin(stars) {
     const ov = el(`
       <div class="overlay"><div class="panel">
         <div class="stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? '' : 'off'}">⭐</span>`).join('')}</div>
@@ -447,6 +449,7 @@ export function start({ screen, stage, store, setSubtitle }) {
 
   return {
     destroy() {
+      clearTimeout(winTimer);
       running = false;
       ro.disconnect();
     },

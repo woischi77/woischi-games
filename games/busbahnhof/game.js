@@ -863,7 +863,7 @@ export function start({ screen, stage, store, setSubtitle }) {
       sfx.win();
       for (let k = 0; k < 4; k++) burst(W * (0.2 + 0.2 * k), H * 0.3, 40, PALETTE.map((p) => p.base));
       showWin();
-    } else if (isStuck(S) && settled && now > V.busyUntil) {
+    } else if (!craneMode && isStuck(S) && settled && now > V.busyUntil) {
       if (!failAt) failAt = now + 700;
       else if (now >= failAt) { endShown = true; showFail(); }
     } else failAt = 0;

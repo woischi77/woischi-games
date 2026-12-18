@@ -35,7 +35,7 @@ export const GAMES = [
   {
     id: 'busbahnhof',
     title: 'Einsteigen, bitte!',
-    desc: 'Fahr die Busse raus – die Fahrgäste steigen ein',
+    desc: 'Busse ausparken, Fahrgäste einsteigen lassen',
     colors: ['#4fe08f', '#12a39b'],
     load: () => import('../games/busbahnhof/game.js'),
     icon: `<svg viewBox="0 0 64 64">

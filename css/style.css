@@ -159,3 +159,35 @@ html, body {
   background: rgba(0, 0, 0, 0.6); font-weight: 700; font-size: 15px;
   animation: fadeIn 0.2s ease; z-index: 5; pointer-events: none;
 }
+
+/* ---------- Einsteigen, bitte!: Booster-Leiste ---------- */
+.bus-boosters { display: flex; justify-content: center; gap: 12px; padding-top: 8px; }
+.bb-btn {
+  position: relative; width: 70px; height: 70px; flex: none;
+  border: none; border-radius: 50%; padding: 0;
+  font-family: inherit; color: #fff;
+  background: radial-gradient(circle at 35% 30%, #8fb4ff, #4a6cff 55%, #3046c4);
+  box-shadow: 0 5px 0 #23339a, 0 10px 16px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.1s ease;
+}
+.bb-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #23339a, inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.bb-btn .bb-ico { display: grid; place-items: center; height: 100%; }
+.bb-btn .bb-ico svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.3)); }
+.bb-btn .bb-l { position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%); font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 999px; background: rgba(20, 15, 60, 0.75); white-space: nowrap; }
+.bb-btn .bb-n { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: linear-gradient(180deg, #5ee07a, #26b14a); border: 2px solid #fff; font-size: 13px; font-weight: 900; line-height: 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+.bb-btn.empty .bb-n { background: #8d8aa8; }
+.bb-btn.empty .bb-ico { opacity: 0.55; }
+.bb-mix { background: radial-gradient(circle at 35% 30%, #c3a3ff, #8a5cff 55%, #6236d0); box-shadow: 0 5px 0 #46239c, 0 10px 16px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.bb-slot { background: radial-gradient(circle at 35% 30%, #7fe6c0, #1fb58a 55%, #138a68); box-shadow: 0 5px 0 #0d6a4f, 0 10px 16px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.bb-restart { width: 56px; height: 56px; align-self: center; background: rgba(255, 255, 255, 0.16); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.bb-restart .bb-ico svg { width: 26px; height: 26px; filter: none; }
+.bb-crane.active { animation: bbPulse 0.8s ease-in-out infinite; }
+@keyframes bbPulse { 50% { transform: scale(1.1); box-shadow: 0 5px 0 #23339a, 0 0 0 6px rgba(255, 212, 59, 0.7); } }
+.bb-gift { display: flex; justify-content: center; gap: 10px; margin: -6px 0 16px; flex-wrap: wrap; }
+.bb-gift span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #e9e3ff; font-weight: 800; font-size: 15px; }
+.bb-gift i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #5a4ae0; }
+.bb-gift i svg { width: 22px; height: 22px; }
+.bb-intro .bb-new { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #ff4d5e; color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 1px; }
+.bb-intro .bb-art { margin: 6px auto 10px; width: 220px; padding: 8px; border-radius: 20px; background: #2b2350; }
+.bb-intro .bb-art svg { display: block; width: 100%; height: auto; }
+.bb-intro p b { color: #2b2350; }

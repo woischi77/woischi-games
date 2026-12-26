@@ -55,4 +55,11 @@ export const GAMES = [
       <circle cx="50" cy="49" r="4" fill="#ffd7b0"/><rect x="45" y="52" width="10" height="9" rx="4" fill="#ff4d5e"/>
     </svg>`,
   },
+  {
+    id: 'sudoku', title: 'Sudoku', badge: '4 Schwierigkeitsgrade',
+    desc: 'Zahlenrätsel mit Notizen und Tipps', colors: ['#348c82', '#235462'],
+    load: () => import('../games/sudoku/game.js'),
+    icon: `<svg viewBox="0 0 64 64"><rect x="5" y="5" width="54" height="54" rx="8" fill="#e1fff6"/><path d="M23 5v54M41 5v54M5 23h54M5 41h54" stroke="#285b59" stroke-width="2"/><g fill="#285b59" font-size="13" font-weight="800" text-anchor="middle" font-family="sans-serif"><text x="14" y="19">5</text><text x="32" y="37">9</text><text x="50" y="55">3</text></g></svg>`,
+  },
 ];
+

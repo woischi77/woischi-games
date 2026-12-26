@@ -1,8 +1,9 @@
 // Service Worker: macht die App offline spielbar.
 // Bei jeder Änderung an Dateien VERSION erhöhen, damit iPhones das Update laden.
 const CACHE_PREFIX = `woischi-games:${self.registration.scope}:`;
-const VERSION = CACHE_PREFIX + 'v9';
+const VERSION = CACHE_PREFIX + 'v10';
 const FILES = [
+  'css/sudoku.css', 'games/sudoku/game.js', 'games/sudoku/logic.js',
   'games/tanja/collection.js',
   'games/tanja/art/falter.js', 'games/tanja/art/falter.webp',
   'games/tanja/art/katze.js', 'games/tanja/art/katze.webp',
@@ -47,3 +48,4 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request, { cacheName: VERSION, ignoreSearch: true }))
   );
 });
+

@@ -8,6 +8,13 @@ Werbefreie Puzzle-Spielesammlung als Web-App für das iPhone (Home-Bildschirm, V
 | Paket-Sortierer – Pakete nach Farben stapeln, unendlich viele Level | fertig |
 | Parkplatz-Chaos – Autos ausparken (Pfeilrichtung) und farblich auf die Transporter verladen, 5 Wartplätze, unendlich viele Level | fertig |
 | Einsteigen, bitte! – Busse in Pfeilrichtung (8 Richtungen) ausparken, Fahrgast-Schlange steigt farbweise ein; VIP-Platz, Zusatzplätze, ?-Busse, Depots, Förderband, Helfer (Kran, Mischen, Platz +), unendlich viele Level | fertig |
+| Sudoku – vier Schwierigkeitsgrade, Notizen, Tipps, gespeicherte Partien | fertig |
+
+## Sudoku
+
+Im Hauptmenü **Sudoku** auswählen. Tippe auf ein Feld und anschließend eine Zahl. Die App markiert zugehörige Zeilen, Spalten und Blöcke. Über die Sudoku-Einstellungen lässt sich die Fehlerkontrolle abschalten und das Design auf Hell, Dunkel oder System umstellen. Die vier Stufen unterscheiden sich in der angestrebten Anzahl freier Felder; die Rätsel sind eindeutig lösbar. Spielstand und Einstellungen werden lokal gespeichert. Beim Verlassen oder Hintergrundwechsel bleibt die Partie erhalten.
+
+Logiktests: `node --test tools/sudoku.test.mjs`.
 
 ## Auf dem iPhone installieren
 1. Seite in **Safari** öffnen (Adresse siehe GitHub Pages).
@@ -84,3 +91,4 @@ Die App lädt keine Bilder hoch. Sie speichert nur das abgeleitete Farbraster un
 Die fünf eigens generierten Illustrationen liegen als WebP unter `games/tanja/art/`. Jede zugehörige JS-Datei enthält die vorberechnete Farbkarte. Die App erzeugt beim Öffnen die nummerierten Vektorflächen und legt sie über die Illustration. Ein richtiger Tipp legt den entsprechenden Ausschnitt mit allen Schattierungen frei. Nur der sichtbare Bildausschnitt wird vergrößert. Die früheren Motivnummern bleiben unverändert.
 
 Für neue Motive mit dem optionalen Node-Paket `sharp` im Projektordner beispielsweise `node tools/atelier.mjs vorlage.png garten 48 60` ausführen. Die letzten Parameter sind die maximale Farbzahl und die Mindestfläche im verkleinerten Raster. Eine neue, eindeutige ID verwenden. Die ausgegebenen Werte für Flächen und Farben samt ID und Titel in `games/tanja/collection.js` ergänzen. Beide erzeugten Dateien in `sw.js` aufnehmen. Bestehende Karten nicht überschreiben, da die Spielstände ihre Flächennummern verwenden. Für Spiel, Tests und regulären Build ist Sharp nicht erforderlich.
+
